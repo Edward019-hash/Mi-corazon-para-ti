@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Corazón de Amor - Edward-Night 💖</title>
+    <meta charset="UTF-8">
+    <meta name="Palabras Clave" content="">
+    <meta name="Descripción" content="">
+
+    <link rel="icon" href="https://github.com/briggittemora/ParatiAmor/raw/refs/heads/main/corazon.ico" type="image/icon">
+    
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      
+      body {
+        background: linear-gradient(135deg, #1a0a2a 0%, #2a1a3a 50%, #1a0a2a 100%);
+        min-height: 100vh;
+        position: relative;
+        overflow: hidden;
+      }
+      
+      /* Estrellas de fondo */
+      body::before {
+        content: '';
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        background-image: radial-gradient(circle, rgba(255, 215, 0, 0.15) 2px, transparent 2px);
+        background-size: 50px 50px;
+        pointer-events: none;
+        z-index: 0;
+      }
+      
+      canvas {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.2);
+        z-index: 1;
+      }
+      
+      .dedicatoria {
+        position: absolute;
+        bottom: 15%;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 3;
+        text-align: center;
+        font-size: clamp(1.2rem, 4vw, 2rem);
+        color: #ffd700;
+        font-family: 'Arial Rounded MT Bold', 'Pacifico', Arial, Helvetica, sans-serif;
+        text-shadow: 0 0 15px #ff69b4, 0 0 30px #ff1493;
+        background: rgba(26, 10, 42, 0.7);
+        padding: 15px 30px;
+        border-radius: 30px;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 105, 180, 0.4);
+        white-space: nowrap;
+        pointer-events: none;
+      }
+      
+      /* Créditos */
+      .credits {
+        position: fixed;
+        bottom: 15px;
+        left: 50%;
+        transform: translateX(-50%);
+        color: rgba(255, 215, 215, 0.6);
+        font-family: 'Pacifico', cursive;
+        font-size: 11px;
+        z-index: 100;
+        background: rgba(0, 0, 0, 0.5);
+        padding: 6px 18px;
+        border-radius: 30px;
+        backdrop-filter: blur(5px);
+        letter-spacing: 1px;
+        pointer-events: none;
+        white-space: nowrap;
+        border: 1px solid rgba(255, 107, 157, 0.4);
+      }
+      
+      .credits span {
+        color: #ff6b9d;
+        font-weight: bold;
+      }
+      
+      @media (max-width: 600px) {
+        .dedicatoria {
+          white-space: normal;
+          width: 90%;
+          padding: 12px 20px;
+          font-size: 1rem;
+          bottom: 10%;
+        }
+        .credits {
+          font-size: 9px;
+          white-space: nowrap;
+        }
+      }
+    </style>
+  </head>
+  <body>
+
+    <div class="dedicatoria">
+      💖 Mi corazón late solo para ti. 💖<br>
+      ✨ Eres mi inspiración y mi razón de sonreír. ✨<br>
+      💕 Te amo con todo mi ser. 💕
+    </div>
+
+    <canvas id="heart" width="1920" height="947"></canvas>
+    
+    <!-- Créditos -->
+    <div class="credits">
+      ✨ hecho con amor por <span>Edward-Night</span> 💖
+    </div>
+    
+    <script>
+    window.requestAnimationFrame =
+    window.__requestAnimationFrame ||
+    window.requestAnimationFrame ||
+    window.webkitRequestAnimationFrame ||
+    window.mozRequestAnimationFrame ||
+    window.oRequestAnimationFrame ||
+    window.msRequestAnimationFrame ||
+    (function () {
+      return function (callback, elemento) {
+        let ultimoTiempo = elemento.__ultimoTiempo;
+        if (ultimoTiempo === undefined) {
+          ultimoTiempo = 0;
+        }
+        let tiempoActual = Date.now();
+        let tiempoParaLlamar = Math.max(1, 33 - (tiempoActual - ultimoTiempo));
+        window.setTimeout(callback, tiempoParaLlamar);
+        elemento.__ultimoTiempo = tiempoActual + tiempoParaLlamar;
+      };
+    })();
+
+    window.esDispositivo = (/android|webos|iphone|ipad|ipod|blackberry|iemobile|opera mini/i.test(((navigator.userAgent || navigator.vendor || window.opera)).toLowerCase()));
+
+    let cargado = false;
+    let iniciar = function () {
+      if (cargado) return;
+      cargado = true;
+      let movil = window.esDispositivo;
+      let koef = movil ? 0.5 : 1;
+      let lienzo = document.getElementById('heart');
+      let ctx = lienzo.getContext('2d');
+      let ancho = lienzo.width = koef * innerWidth;
+      let alto = lienzo.height = koef * innerHeight;
+      let aleatorio = Math.random;
+
+      ctx.fillStyle = "rgba(0,0,0,1)";
+      ctx.fillRect(0, 0, ancho, alto);
+
+      let posicionCorazon = function (rad) {
+        return [Math.pow(Math.sin(rad), 3), -(15 * Math.cos(rad) - 5 * Math.cos(2 * rad) - 2 * Math.cos(3 * rad) - Math.cos(4 * rad))];
+      };
+
+      let escalarYTraducir = function (pos, sx, sy, dx, dy) {
+        return [dx + pos[0] * sx, dy + pos[1] * sy];
+      };
+
+      window.addEventListener('resize', function () {
+        ancho = lienzo.width = koef * innerWidth;
+        alto = lienzo.height = koef * innerHeight;
+        ctx.fillStyle = "rgba(0,0,0,1)";
+        ctx.fillRect(0, 0, ancho, alto);
+      });
+
+      let cantidadRastro = movil ? 25 : 55;
+      let puntosOrigen = [];
+      let i;
+      let dr = movil ? 0.3 : 0.1;
+      for (i = 0; i < Math.PI * 2; i += dr) puntosOrigen.push(escalarYTraducir(posicionCorazon(i), 210, 13, 0, 0));
+      for (i = 0; i < Math.PI * 2; i += dr) puntosOrigen.push(escalarYTraducir(posicionCorazon(i), 150, 9, 0, 0));
+      for (i = 0; i < Math.PI * 2; i += dr) puntosOrigen.push(escalarYTraducir(posicionCorazon(i), 90, 5, 0, 0));
+      let cantidadPuntosCorazon = puntosOrigen.length;
+
+      let puntosObjetivo = [];
+      let pulso = function (kx, ky) {
+        for (i = 0; i < puntosOrigen.length; i++) {
+          puntosObjetivo[i] = [];
+          puntosObjetivo[i][0] = kx * puntosOrigen[i][0] + ancho / 2;
+          puntosObjetivo[i][1] = ky * puntosOrigen[i][1] + alto / 2;
+        }
+      };
+
+      let e = [];
+      // Colores románticos: rosas, rojos, dorados
+      const coloresRomanticos = [
+        "hsla(330, 80%, 65%, 0.4)",
+        "hsla(350, 85%, 60%, 0.4)",
+        "hsla(45, 85%, 60%, 0.4)",
+        "hsla(320, 75%, 70%, 0.4)",
+        "hsla(340, 80%, 65%, 0.4)",
+        "hsla(360, 85%, 60%, 0.4)"
+      ];
+      
+      for (i = 0; i < cantidadPuntosCorazon; i++) {
+        let x = aleatorio() * ancho;
+        let y = aleatorio() * alto;
+        e[i] = {
+          vx: 0,
+          vy: 0,
+          R: 2,
+          velocidad: aleatorio() + 5,
+          q: ~~(aleatorio() * cantidadPuntosCorazon),
+          D: 2 * (i % 2) - 1,
+          fuerza: 0.2 * aleatorio() + 0.7,
+          f: coloresRomanticos[i % coloresRomanticos.length],
+          rastro: []
+        };
+        for (let k = 0; k < cantidadRastro; k++) e[i].rastro[k] = { x: x, y: y };
+      }
+
+      let configuracion = {
+        trazoK: 0.4,
+        deltaTiempo: 0.01
+      };
+
+      let tiempo = 0;
+      let bucle = function () {
+        let n = -Math.cos(tiempo);
+        pulso((1 + n) * .5, (1 + n) * .5);
+        tiempo += ((Math.sin(tiempo)) < 0 ? 9 : (n > 0.8) ? .2 : 1) * configuracion.deltaTiempo;
+        ctx.fillStyle = "rgba(10, 10, 26, 0.15)";
+        ctx.fillRect(0, 0, ancho, alto);
+        
+        for (i = e.length; i--;) {
+          var u = e[i];
+          var q = puntosObjetivo[u.q];
+          var dx = u.rastro[0].x - q[0];
+          var dy = u.rastro[0].y - q[1];
+          var longitud = Math.sqrt(dx * dx + dy * dy);
+          if (10 > longitud) {
+            if (0.95 < aleatorio()) {
+              u.q = ~~(aleatorio() * cantidadPuntosCorazon);
+            } else {
+              if (0.99 < aleatorio()) {
+                u.D *= -1;
+              }
+              u.q += u.D;
+              u.q %= cantidadPuntosCorazon;
+              if (0 > u.q) {
+                u.q += cantidadPuntosCorazon;
+              }
+            }
+          }
+          u.vx += -dx / longitud * u.velocidad;
+          u.vy += -dy / longitud * u.velocidad;
+          u.rastro[0].x += u.vx;
+          u.rastro[0].y += u.vy;
+          u.vx *= u.fuerza;
+          u.vy *= u.fuerza;
+          for (k = 0; k < u.rastro.length - 1;) {
+            let T = u.rastro[k];
+            let N = u.rastro[++k];
+            N.x -= configuracion.trazoK * (N.x - T.x);
+            N.y -= configuracion.trazoK * (N.y - T.y);
+          }
+          ctx.fillStyle = u.f;
+          for (k = 0; k < u.rastro.length; k++) {
+            ctx.fillRect(u.rastro[k].x, u.rastro[k].y, 1.5, 1.5);
+          }
+        }
+        ctx.fillStyle = "#ffd700";
+        for (i = u.rastro.length + 13; i--;) ctx.fillRect(puntosObjetivo[i][0], puntosObjetivo[i][1], 2, 2);
+
+        window.requestAnimationFrame(bucle, lienzo);
+      };
+      bucle();
+    };
+
+    let estado = document.readyState;
+    if (estado === 'complete' || estado === 'loaded' || estado === 'interactive') iniciar();
+    else document.addEventListener('DOMContentLoaded', iniciar, false);
+    
+    console.log("%c✨ Corazón de Amor - Edward-Night ✨", "color: #ff69b4; font-size: 14px; font-family: monospace;");
+    </script>
+  </body>
+</html>
